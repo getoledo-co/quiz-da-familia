@@ -18,9 +18,9 @@ Um quiz de amigo secreto em família: cada pessoa entra pelo próprio celular, d
 
 1. O anfitrião abre o site e toca em **Criar sala**.
 2. Escolhe o código (4 a 12 letras/números) e compartilha o link ou o código no grupo.
-3. Cada pessoa abre o link, digita o código e o próprio nome.
+3. Cada pessoa abre o link, digita o código e o próprio nome. A lista de jogadores na sala atualiza sozinha.
 4. Cada uma responde as pistas no seu ritmo. O tempo e a pontuação são calculados no servidor.
-5. No fim aparece a cortina, a revelação, o pódio e o ranking. Quem terminar depois aparece nas próximas atualizações (a cada 10 s).
+5. No fim aparece a cortina, a revelação, o pódio e o ranking. Quem terminar depois aparece nas próximas atualizações (a cada 2 s, e na hora ao voltar para a aba).
 6. O anfitrião pode abrir o **Painel do anfitrião**, ver quem terminou e **resetar a sala**.
 
 ## Sala e anfitrião
@@ -140,7 +140,7 @@ Abra `admin.html?sala=CODIGO` no mesmo navegador em que a sala foi criada (ou to
 
 - Mostra todos os jogadores da sala, quem terminou, pontos, acertos, tempo e horário de término.
 - **Resetar sala** apaga jogadores, respostas e resultados daquela sala. O código continua valendo para novas rodadas.
-- A atualização é automática a cada 10 s.
+- A atualização é automática a cada 2 s (e na hora ao voltar para a aba).
 
 ## Testes
 

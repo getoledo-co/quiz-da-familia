@@ -2093,3 +2093,15 @@ input:focus {
   font-variant-numeric: tabular-nums;
   line-height: 1;
 }
+
+.cabecalho-lista {
+  flex-wrap: wrap;
+}
+
+.cabecalho-lista-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}

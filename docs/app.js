@@ -106,6 +106,7 @@ const el = {
   rankingVazio: $("#ranking-vazio"),
   rankingAtualizado: $("#ranking-atualizado"),
   btnAtualizar: $("#btn-atualizar"),
+  btnAtualizarLobby: $("#btn-atualizar-lobby"),
   btnReverRevelacao: $("#btn-rever-revelacao"),
   btnVoltarInicio: $("#btn-voltar-inicio"),
   canvas: $("#confete")
@@ -339,6 +340,34 @@ async function rpc(nome, parametros = {}) {
   const { data, error } = await estado.db.rpc(nome, parametros);
   if (error) throw new Error(error.message || "Erro no servidor.");
   return data;
+}
+
+let ultimoAvisoPoll = 0;
+
+function erroDeSessao(erro) {
+  const mensagem = String(erro?.message || "");
+  return /jwt|expired|expirou|token|sess[ãa]o|session|auth/i.test(mensagem);
+}
+
+async function rpcPolling(nome, parametros = {}) {
+  try {
+    return await rpc(nome, parametros);
+  } catch (erro) {
+    if (!erroDeSessao(erro)) throw erro;
+    try {
+      await estado.db.auth.refreshSession();
+    } catch {
+      /* se não der para renovar, a próxima tentativa resolve ou mostra o erro */
+    }
+    return await rpc(nome, parametros);
+  }
+}
+
+function avisarErroPoll(erro, forcar = false) {
+  const agora = Date.now();
+  if (!forcar && agora - ultimoAvisoPoll < 15000) return;
+  ultimoAvisoPoll = agora;
+  toast(textoErro(erro), "erro");
 }
 
 /* --------------------------------------------------------------------------
@@ -891,50 +920,59 @@ function mostrarLobby() {
   iniciarPollingLobby();
 }
 
+async function atualizarLobbyAgora({ manual = false } = {}) {
+  if (estado.telaAtual !== "lobby" || estado.lobbyAtualizando || !estado.codigo) return;
+  if (document.hidden) return;
+  estado.lobbyAtualizando = true;
+  if (manual && el.btnAtualizarLobby) el.btnAtualizarLobby.disabled = true;
+  try {
+    const state = await rpcPolling("get_game_state", { p_code: estado.codigo });
+    estado.game = state;
+
+    if (!state.joined) {
+      if (state.host) {
+        atualizarLobbyUI();
+      } else {
+        pararPollingLobby();
+        estado.game = null;
+        mostrarInicio({
+          codigo: estado.codigo,
+          erro: "A sala foi reiniciada pelo anfitrião. Entre de novo para continuar."
+        });
+      }
+      return;
+    }
+
+    if (state.finalizado) {
+      pararPollingLobby();
+      mostrarPodio();
+      return;
+    }
+
+    if (state.in_progress) {
+      pararPollingLobby();
+      retomarPerguntaEmAndamento(state);
+      return;
+    }
+
+    atualizarLobbyUI();
+  } catch (erro) {
+    console.warn("Falha ao atualizar o lobby:", erro);
+    avisarErroPoll(erro, manual);
+  } finally {
+    estado.lobbyAtualizando = false;
+    if (manual && el.btnAtualizarLobby) el.btnAtualizarLobby.disabled = false;
+  }
+}
+
 function iniciarPollingLobby() {
   pararPollingLobby();
   if (estado.telaAtual !== "lobby") return;
-  estado.lobbyPollId = setInterval(async () => {
-    if (estado.telaAtual !== "lobby" || estado.lobbyAtualizando) return;
-    if (!estado.codigo) return;
-    estado.lobbyAtualizando = true;
-    try {
-      const state = await rpc("get_game_state", { p_code: estado.codigo });
-      estado.game = state;
-
-      if (!state.joined) {
-        if (state.host) {
-          atualizarLobbyUI();
-        } else {
-          pararPollingLobby();
-          estado.game = null;
-          mostrarInicio({
-            codigo: estado.codigo,
-            erro: "A sala foi reiniciada pelo anfitrião. Entre de novo para continuar."
-          });
-        }
-        return;
-      }
-
-      if (state.finalizado) {
-        pararPollingLobby();
-        mostrarPodio();
-        return;
-      }
-
-      if (state.in_progress) {
-        pararPollingLobby();
-        retomarPerguntaEmAndamento(state);
-        return;
-      }
-
-      atualizarLobbyUI();
-    } catch (erro) {
-      console.warn("Falha ao atualizar o lobby:", erro);
-    } finally {
-      estado.lobbyAtualizando = false;
+  estado.lobbyPollId = setInterval(() => {
+    if (estado.telaAtual === "lobby" && !document.hidden) {
+      atualizarLobbyAgora();
     }
-  }, 5000);
+  }, 2000);
 }
 
 async function entrarNoLobbyComoHost(nome) {
@@ -1398,18 +1436,18 @@ function mostrarPodio({ tocarFanfarra = true } = {}) {
   carregarRanking();
   pararPollingRanking();
   estado.rankingPollId = setInterval(() => {
-    if (estado.telaAtual === "podio") carregarRanking();
-  }, 10000);
+    if (estado.telaAtual === "podio" && !document.hidden) carregarRanking();
+  }, 2000);
 
   if (tocarFanfarra) somFanfarra();
 }
 
-async function carregarRanking() {
+async function carregarRanking(manual = false) {
   if (!estado.codigo || estado.rankingAtualizando) return;
   estado.rankingAtualizando = true;
-  el.btnAtualizar.disabled = true;
+  if (manual && el.btnAtualizar) el.btnAtualizar.disabled = true;
   try {
-    const retorno = await rpc("get_ranking", { p_code: estado.codigo });
+    const retorno = await rpcPolling("get_ranking", { p_code: estado.codigo });
     estado.ranking = retorno;
     renderRanking();
     const agora = new Date().toLocaleTimeString("pt-BR", {
@@ -1425,11 +1463,11 @@ async function carregarRanking() {
       toast("A sala foi reiniciada ou você não está mais nela.", "erro");
       await carregarEstadoDaSala(estado.codigo);
     } else {
-      toast(textoErro(erro), "erro");
+      avisarErroPoll(erro, manual);
     }
   } finally {
     estado.rankingAtualizando = false;
-    el.btnAtualizar.disabled = false;
+    if (manual && el.btnAtualizar) el.btnAtualizar.disabled = false;
   }
 }
 
@@ -1691,11 +1729,26 @@ function ligarEventos() {
   });
 
   el.btnAtualizar?.addEventListener("click", () => {
-    carregarRanking();
+    carregarRanking(true);
   });
 
-  el.btnVoltarInicio?.addEventListener("click", () => {
-    irParaInicio();
+  el.btnAtualizarLobby?.addEventListener("click", () => {
+    atualizarLobbyAgora({ manual: true });
+  });
+
+  const atualizarTelaAtiva = () => {
+    if (document.visibilityState === "hidden") return;
+    if (estado.telaAtual === "lobby") atualizarLobbyAgora();
+    if (estado.telaAtual === "podio") carregarRanking();
+  };
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") atualizarTelaAtiva();
+  });
+  window.addEventListener("focus", atualizarTelaAtiva);
+  window.addEventListener("online", atualizarTelaAtiva);
+  window.addEventListener("pageshow", (evento) => {
+    if (evento.persisted) atualizarTelaAtiva();
   });
 
   window.addEventListener("resize", () => {

@@ -380,11 +380,21 @@ async function iniciarAdmin() {
   });
   el.btnResetar.addEventListener("click", resetarSala);
 
-  estado.pollId = setInterval(() => {
+  const atualizarAdmin = () => {
     if (document.hidden) return;
     carregarSalas({ silencioso: true });
     if (estado.codigo) carregarSala({ silencioso: true });
-  }, 10000);
+  };
+
+  estado.pollId = setInterval(atualizarAdmin, 2000);
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") atualizarAdmin();
+  });
+  window.addEventListener("focus", atualizarAdmin);
+  window.addEventListener("online", atualizarAdmin);
+  window.addEventListener("pageshow", (evento) => {
+    if (evento.persisted) atualizarAdmin();
+  });
 }
 
 iniciarAdmin();
