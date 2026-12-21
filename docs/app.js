@@ -1736,6 +1736,10 @@ function ligarEventos() {
     atualizarLobbyAgora({ manual: true });
   });
 
+  el.btnVoltarInicio?.addEventListener("click", () => {
+    irParaInicio();
+  });
+
   const atualizarTelaAtiva = () => {
     if (document.visibilityState === "hidden") return;
     if (estado.telaAtual === "lobby") atualizarLobbyAgora();
