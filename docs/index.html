@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1b0b2e">
+  <meta name="description" content="Quiz da Família: crie uma sala, compartilhe o código e descubra quem é a pessoa misteriosa.">
+  <title>Quiz da Família</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;700;800&family=Luckiest+Guy&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body data-tela="carregando">
+  <div class="palco" aria-hidden="true">
+    <span class="holofote h-esq"></span>
+    <span class="holofote h-dir"></span>
+  </div>
+  <canvas id="confete" aria-hidden="true"></canvas>
+
+  <div id="carregando" class="carregando" role="status" aria-live="polite">
+    <div class="carregando-letreiro">QUIZ DA FAMÍLIA</div>
+    <div class="spinner" aria-hidden="true"></div>
+    <p>Preparando o palco...</p>
+  </div>
+
+  <div id="app" class="app" hidden>
+    <header class="topo">
+      <div class="marca letreiro-mini" aria-label="Quiz da Família">QUIZ DA FAMÍLIA</div>
+      <button id="btn-som" class="btn-icone" type="button" aria-label="Desligar som" aria-pressed="false">🔊</button>
+    </header>
+
+    <main class="conteudo">
+      <section id="tela-inicio" class="tela tela-inicio" data-tela="inicio">
+        <div class="hero">
+          <div class="misterio" aria-hidden="true"><span>?</span></div>
+          <div class="letreiro letreiro-grande">
+            <h1>Quiz da Família</h1>
+          </div>
+          <p class="hero-subtitulo">Quem será a pessoa misteriosa?</p>
+        </div>
+
+        <div class="abas" role="tablist" aria-label="Entrar ou criar uma sala">
+          <button class="aba ativa" id="aba-entrar" type="button" role="tab" aria-selected="true" aria-controls="painel-entrar">Entrar em uma sala</button>
+          <button class="aba" id="aba-criar" type="button" role="tab" aria-selected="false" aria-controls="painel-criar">Criar sala</button>
+        </div>
+
+        <div id="painel-entrar" class="painel-vidro painel-form" role="tabpanel" aria-labelledby="aba-entrar">
+          <p id="inicio-aviso" class="aviso aviso-sala" hidden></p>
+          <form id="form-entrar" novalidate>
+            <label for="codigo-entrar">Código da sala</label>
+            <input id="codigo-entrar" name="codigo" type="text" inputmode="text" autocomplete="off"
+                   autocapitalize="characters" spellcheck="false" maxlength="12"
+                   placeholder="Ex.: FAMILIA" aria-describedby="codigo-ajuda">
+            <p id="codigo-ajuda" class="ajuda">O anfitrião te passou um código de 4 a 12 letras ou números.</p>
+            <label for="nome-entrar">Seu nome</label>
+            <input id="nome-entrar" name="nome" type="text" autocomplete="nickname"
+                   maxlength="24" placeholder="Como a família te chama?">
+            <button type="submit" class="btn-primario btn-largo" id="btn-entrar">Entrar na sala</button>
+          </form>
+          <p id="erro-entrar" class="erro" role="alert" hidden></p>
+        </div>
+
+        <div id="painel-criar" class="painel-vidro painel-form" role="tabpanel" aria-labelledby="aba-criar" hidden>
+          <form id="form-criar" novalidate>
+            <label for="codigo-criar">Escolha o código da sala</label>
+            <input id="codigo-criar" name="codigo" type="text" inputmode="text" autocomplete="off"
+                   autocapitalize="characters" spellcheck="false" maxlength="12"
+                   placeholder="Ex.: FAMILIA" aria-describedby="codigo-criar-ajuda">
+            <p id="codigo-criar-ajuda" class="ajuda">4 a 12 letras ou números. Sem espaços. Você compartilha esse código com a família.</p>
+            <button type="submit" class="btn-primario btn-largo" id="btn-criar">Criar sala</button>
+          </form>
+          <p id="erro-criar" class="erro" role="alert" hidden></p>
+          <p class="dica">Ao criar, você vira o anfitrião da sala e pode ver os resultados e resetar o placar.</p>
+        </div>
+
+        <button id="btn-voltar-sala" class="btn-secundario btn-largo" type="button" hidden>Voltar para a sala</button>
+      </section>
+
+      <section id="tela-lobby" class="tela" data-tela="lobby" hidden>
+        <div class="sala-topo">
+          <div class="sala-codigo-wrap">
+            <span class="etiqueta">CÓDIGO DA SALA</span>
+            <button id="btn-copiar-codigo" class="codigo-sala" type="button" title="Copiar link da sala">----</button>
+          </div>
+          <span id="lobby-papel" class="etiqueta etiqueta-gold" hidden>ANFITRIÃO</span>
+        </div>
+        <p class="dica dica-centro">Toque no código para copiar o link e mandar no grupo da família.</p>
+
+        <div class="painel-vidro painel-lobby">
+          <h2 id="lobby-titulo" class="lobby-titulo">Sala</h2>
+          <p id="lobby-jogador" class="lobby-jogador"></p>
+          <p class="regras">Cada um joga no seu ritmo. Responda rápido para ganhar bônus de velocidade e acerte em sequência para somar ainda mais.</p>
+
+          <div id="lobby-jogar-area" hidden>
+            <button id="btn-comecar" class="btn-primario btn-largo" type="button">Começar</button>
+          </div>
+
+          <div id="lobby-host-area" hidden>
+            <p class="aviso aviso-sala">Você criou a sala. Para jogar também, entre com seu nome:</p>
+            <form id="form-host-entrar" novalidate>
+              <label for="nome-host">Seu nome</label>
+              <input id="nome-host" name="nome" type="text" autocomplete="nickname" maxlength="24" placeholder="Como a família te chama?">
+              <button type="submit" class="btn-primario btn-largo">Entrar e jogar</button>
+            </form>
+            <p id="erro-host" class="erro" role="alert" hidden></p>
+          </div>
+
+          <div class="lobby-acoes">
+            <button id="btn-copiar-link" class="btn-secundario btn-largo" type="button">Copiar link da sala</button>
+            <a id="link-admin" class="btn-secundario btn-largo btn-link" href="./admin.html" hidden>Painel do anfitrião</a>
+          </div>
+        </div>
+
+        <div class="painel-vidro painel-jogadores">
+          <div class="cabecalho-lista">
+            <h3>Na sala</h3>
+            <span id="lobby-contagem" class="etiqueta">0 jogadores</span>
+          </div>
+          <ul id="lobby-jogadores" class="lista-jogadores"></ul>
+          <p id="lobby-vazio" class="vazio">Ninguém entrou ainda. Mande o link!</p>
+        </div>
+      </section>
+
+      <section id="tela-pergunta" class="tela" data-tela="pergunta" hidden>
+        <div class="cabecalho-pergunta">
+          <span id="q-progresso" class="etiqueta">PISTA 1</span>
+          <span id="q-sequencia" class="etiqueta etiqueta-gold" hidden>🔥 1</span>
+        </div>
+        <div id="timer" class="timer">
+          <div class="timer-topo">
+            <span class="timer-rotulo">TEMPO</span>
+            <span id="timer-numero" class="timer-numero">20</span>
+          </div>
+          <div class="timer-trilha"><div id="timer-barra" class="timer-barra"></div></div>
+        </div>
+        <article class="painel-vidro pista-card">
+          <span class="pista-marca" aria-hidden="true">?</span>
+          <h2 id="pergunta-pista" class="pista-texto"></h2>
+        </article>
+        <div id="opcoes" class="opcoes" role="group" aria-label="Alternativas"></div>
+        <p id="pergunta-aviso" class="aviso" role="status" aria-live="polite"></p>
+        <button id="btn-tentar-pergunta" class="btn-secundario btn-largo" type="button" hidden>Tentar de novo</button>
+      </section>
+
+      <section id="tela-feedback" class="tela" data-tela="feedback" hidden>
+        <div id="feedback-banner" class="feedback-banner">
+          <span id="feedback-icone" class="feedback-icone" aria-hidden="true"></span>
+          <div>
+            <h2 id="feedback-titulo" class="feedback-titulo"></h2>
+            <p id="feedback-pontos" class="feedback-pontos"></p>
+          </div>
+        </div>
+        <article class="painel-vidro feedback-card">
+          <p id="feedback-pista" class="feedback-pista"></p>
+          <div id="feedback-opcoes" class="opcoes opcoes-feedback"></div>
+          <p id="feedback-explicacao" class="feedback-explicacao"></p>
+        </article>
+        <div id="placar-parcial" class="placar-parcial"></div>
+        <button id="btn-proxima" class="btn-primario btn-largo" type="button">Próxima pista</button>
+      </section>
+
+      <section id="tela-revelacao" class="tela tela-revelacao" data-tela="revelacao" hidden>
+        <div id="palco-revelacao" class="palco-revelacao">
+          <div class="cortina cortina-esq" aria-hidden="true"></div>
+          <div class="cortina cortina-dir" aria-hidden="true"></div>
+          <div class="revelacao-conteudo">
+            <p class="revelacao-rotulo">A pessoa misteriosa é...</p>
+            <h2 id="revelacao-nome" class="revelacao-nome"></h2>
+            <p id="revelacao-frase" class="revelacao-frase"></p>
+            <button id="btn-ver-podio" class="btn-primario btn-largo" type="button" hidden>Ver pódio e ranking</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="tela-podio" class="tela" data-tela="podio" hidden>
+        <div class="podio-topo">
+          <h2 class="titulo-podio">PÓDIO DA FAMÍLIA</h2>
+          <p id="podio-revelacao" class="podio-revelacao"></p>
+        </div>
+        <div id="podio-degraus" class="podio" aria-label="Pódio"></div>
+        <div class="painel-vidro ranking-card">
+          <div class="ranking-cabecalho">
+            <div>
+              <h3>Ranking completo</h3>
+              <p id="ranking-contagem" class="ranking-contagem"></p>
+            </div>
+            <button id="btn-atualizar" class="btn-secundario btn-pequeno" type="button">Atualizar</button>
+          </div>
+          <ol id="ranking-lista" class="ranking-lista"></ol>
+          <p id="ranking-vazio" class="ranking-vazio" hidden>O ranking ainda está vazio.</p>
+          <p id="ranking-atualizado" class="ranking-atualizado" aria-live="polite"></p>
+        </div>
+        <div class="podio-acoes">
+          <button id="btn-rever-revelacao" class="btn-secundario btn-largo" type="button">Rever a revelação</button>
+          <button id="btn-voltar-inicio" class="btn-secundario btn-largo" type="button">Voltar ao início</button>
+        </div>
+      </section>
+    </main>
+
+    <footer class="rodape">
+      <a href="./admin.html" class="link-discreto">Painel do anfitrião</a>
+      <span aria-hidden="true">·</span>
+      <span>Feito para a família 💜</span>
+    </footer>
+  </div>
+
+  <div id="toast" class="toast" role="alert" aria-live="assertive" hidden></div>
+
+  <noscript>
+    <div class="noscript">Este jogo precisa de JavaScript. Ative o JavaScript no seu navegador e recarregue.</div>
+  </noscript>
+
+  <script src="./config.js"></script>
+  <script src="./vendor/supabase.js"></script>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

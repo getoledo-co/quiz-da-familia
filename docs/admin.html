@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#1b0b2e">
+  <title>Painel do Anfitrião — Quiz da Família</title>
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;700;800&family=Luckiest+Guy&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body data-tela="admin">
+  <div class="palco" aria-hidden="true">
+    <span class="holofote h-esq"></span>
+    <span class="holofote h-dir"></span>
+  </div>
+
+  <div id="admin-carregando" class="carregando" role="status" aria-live="polite">
+    <div class="carregando-letreiro">PAINEL DO ANFITRIÃO</div>
+    <div class="spinner" aria-hidden="true"></div>
+    <p>Carregando as salas...</p>
+  </div>
+
+  <div id="admin-app" class="admin-wrap" hidden>
+    <header class="admin-cabecalho">
+      <div class="letreiro letreiro-mini">PAINEL DO ANFITRIÃO</div>
+      <a class="btn-secundario btn-pequeno" href="./index.html">Voltar ao jogo</a>
+    </header>
+
+    <h1 class="admin-titulo">Suas salas</h1>
+    <p class="admin-subtitulo">O controle aparece só no navegador que criou a sala. Os jogadores e resultados ficam no Supabase.</p>
+
+    <div id="admin-salas-secao" class="admin-secao">
+      <h2>Salas criadas</h2>
+      <div id="admin-salas" class="admin-salas"></div>
+      <p id="admin-sem-salas" class="admin-vazio" hidden>Você ainda não criou nenhuma sala. Volte ao jogo e use “Criar sala”.</p>
+    </div>
+
+    <div id="admin-sala-secao" class="admin-secao" hidden>
+      <h2 id="admin-sala-titulo">Sala</h2>
+      <div class="painel-vidro">
+        <p id="admin-sala-meta" class="admin-subtitulo"></p>
+        <div class="admin-acoes">
+          <button id="btn-admin-atualizar" class="btn-secundario btn-pequeno" type="button">Atualizar resultados</button>
+          <button id="btn-admin-resetar" class="btn-secundario btn-pequeno btn-perigo" type="button">Resetar sala</button>
+        </div>
+        <div id="admin-lista-wrap" class="admin-lista-wrap" hidden>
+          <ul id="admin-lista-jogadores" class="admin-lista-jogadores"></ul>
+        </div>
+        <p id="admin-lista-vazia" class="admin-vazio" hidden>Nenhum jogador entrou nesta sala ainda.</p>
+        <p id="admin-sala-erro" class="erro" role="alert" hidden></p>
+      </div>
+    </div>
+
+    <a class="admin-link-voltar" href="./index.html">← Voltar para o Quiz da Família</a>
+  </div>
+
+  <div id="toast" class="toast" role="alert" aria-live="assertive" hidden></div>
+
+  <noscript>
+    <div class="noscript">O painel precisa de JavaScript. Ative o JavaScript e recarregue.</div>
+  </noscript>
+
+  <script src="./config.js"></script>
+  <script src="./vendor/supabase.js"></script>
+  <script type="module" src="./admin.js"></script>
+</body>
+</html>

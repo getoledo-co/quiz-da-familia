@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <defs>
+    <radialGradient id="fundo" cx="50%" cy="35%" r="75%">
+      <stop offset="0" stop-color="#4b1f7a"/>
+      <stop offset="1" stop-color="#1b0b2e"/>
+    </radialGradient>
+  </defs>
+  <rect width="64" height="64" rx="16" fill="url(#fundo)"/>
+  <circle cx="32" cy="32" r="25" fill="none" stroke="#ffc93c" stroke-width="2.5" stroke-dasharray="4 5"/>
+  <text x="32" y="48" text-anchor="middle" font-family="Luckiest Guy, Arial Black, sans-serif" font-size="42" fill="#ffe9a8" stroke="#8a5a00" stroke-width="1.5">?</text>
+</svg>

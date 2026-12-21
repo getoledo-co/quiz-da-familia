@@ -1,0 +1,15 @@
+{
+  "name": "quiz-da-familia",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Quiz da Família — jogo de sala com código, backend Supabase e front estático.",
+  "scripts": {
+    "vendor": "node scripts/copy-vendor.cjs",
+    "seed": "node --env-file-if-exists=.env scripts/seed.cjs",
+    "test": "node --test tests/smoke.cjs",
+    "serve": "python3 -m http.server 4173 --directory docs"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.58.0"
+  }
+}

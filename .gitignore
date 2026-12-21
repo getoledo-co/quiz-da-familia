@@ -1,0 +1,15 @@
+node_modules/
+.env
+.env.*
+!.env.example
+
+# O gabarito e o seed gerado não podem ir para o repositório público.
+quiz.config.js
+private/
+*.seed.sql
+
+.DS_Store
+
+# arquivos temporários do CLI do Supabase
+supabase/.temp/
+supabase/.branches/
